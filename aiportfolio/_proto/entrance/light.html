@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SNOW LABS — entrance prototype: LIGHT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Serif+JP:wght@600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#050507;color:#fafafa;font-family:'Inter',sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.serif{font-family:'Noto Serif JP',serif;font-weight:600}
+#v{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;
+  -webkit-mask-image:radial-gradient(circle var(--r,120px) at var(--x,50%) var(--y,50%),#000 0,#000 35%,transparent 100%);
+  mask-image:radial-gradient(circle var(--r,120px) at var(--x,50%) var(--y,50%),#000 0,#000 35%,transparent 100%)}
+.shade{position:fixed;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.75));pointer-events:none}
+.foot{position:fixed;left:clamp(16px,5vw,48px);right:clamp(16px,5vw,48px);bottom:clamp(32px,8vh,80px);display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.kicker{margin:0 0 14px;font-size:11.5px;letter-spacing:.24em;color:#a1a1aa}
+h1{margin:0;font-size:clamp(40px,9vw,120px);line-height:1;letter-spacing:.06em;white-space:nowrap;color:#3f3f46;transition:color 1.2s}
+.enter{background:#fff;color:#000;padding:13px 26px;border-radius:99px;font-weight:600;font-size:13px;letter-spacing:.08em;white-space:nowrap;opacity:.25;transition:opacity 1.2s}
+.on h1{color:#fafafa}
+.on .enter{opacity:1}
+</style>
+</head>
+<body>
+<video id="v" src="../../videos/work-22-top.mp4" poster="../../posters/work-22-top.jpg" muted loop playsinline autoplay></video>
+<div class="shade"></div>
+<div class="foot">
+  <div>
+    <p class="kicker">AI FILM STUDIO</p>
+    <h1 class="serif">SNOW LABS</h1>
+  </div>
+  <a class="enter" href="../../index.html#works">WORKS →</a>
+</div>
+
+<script>
+/* 暗い部屋。光を当てたところだけ映像が見える。クリックで明かりがつく（もう一度で消える） */
+const v = document.getElementById('v');
+let W = innerWidth, H = innerHeight;
+let x = W / 2, y = H / 2, tx = x, ty = y, r = 0, on = false, touched = false;
+addEventListener('resize', () => { W = innerWidth; H = innerHeight; });
+addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; touched = true; });
+addEventListener('pointerdown', e => { tx = e.clientX; ty = e.clientY; touched = true; });
+addEventListener('click', e => {
+  if (e.target.closest('a')) return;
+  on = !on; document.body.classList.toggle('on', on);
+});
+addEventListener('contextmenu', e => e.preventDefault());
+
+function loop(now) {
+  /* 触られるまでは、光がひとりでにゆっくり漂う */
+  if (!touched) { tx = W * (0.5 + 0.3 * Math.sin(now / 2300)); ty = H * (0.45 + 0.22 * Math.sin(now / 1700 + 1)); }
+  x += (tx - x) * 0.12; y += (ty - y) * 0.12;
+  const target = on ? Math.hypot(W, H) * 1.6 : Math.min(W, H) * 0.24;
+  r += (target - r) * (on ? 0.035 : 0.12);
+  v.style.setProperty('--x', x + 'px'); v.style.setProperty('--y', y + 'px'); v.style.setProperty('--r', r + 'px');
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

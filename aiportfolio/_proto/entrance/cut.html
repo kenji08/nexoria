@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SNOW LABS — entrance prototype: CUT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Serif+JP:wght@600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#050507;color:#fafafa;font-family:'Inter',sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.serif{font-family:'Noto Serif JP',serif;font-weight:600}
+.reel video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
+.reel video.cur{visibility:visible}
+.shade{position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 30%,transparent 55%,rgba(0,0,0,.8));pointer-events:none}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:fl .22s ease-out}
+@keyframes fl{from{opacity:.85}to{opacity:0}}
+.tc{position:fixed;top:22px;left:clamp(16px,5vw,48px);font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px;letter-spacing:.14em;color:#d4d4d8}
+.foot{position:fixed;left:clamp(16px,5vw,48px);right:clamp(16px,5vw,48px);bottom:clamp(32px,8vh,80px);display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.kicker{margin:0 0 14px;font-size:11.5px;letter-spacing:.24em;color:#d4d4d8}
+h1{margin:0;font-size:clamp(40px,9vw,120px);line-height:1;letter-spacing:.06em;white-space:nowrap}
+.enter{background:#fff;color:#000;padding:13px 26px;border-radius:99px;font-weight:600;font-size:13px;letter-spacing:.08em;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="reel" id="reel"></div>
+<div class="shade"></div>
+<div class="flash" id="flash"></div>
+<div class="tc" id="tc"></div>
+<div class="foot">
+  <div>
+    <p class="kicker">AI FILM STUDIO</p>
+    <h1 class="serif">SNOW LABS</h1>
+  </div>
+  <a class="enter" href="../../index.html#works">WORKS →</a>
+</div>
+
+<script>
+/* クリック（タップ）するたびに、別の作品へカットが切り替わる */
+const TAKES = [
+  { src: 'work-42', title: 'SUI' },
+  { src: 'work-41', title: 'FREEZE' },
+  { src: 'work-24', title: 'Just Create' },
+  { src: 'work-22-top', title: 'KIOKKU' },
+  { src: 'work-21', title: 'アテリア・スカイガーデン' },
+];
+const reel = document.getElementById('reel'), flash = document.getElementById('flash'), tcEl = document.getElementById('tc');
+const vids = TAKES.map((t, i) => {
+  const v = document.createElement('video');
+  v.src = `../../videos/${t.src}.mp4`; v.poster = `../../posters/${t.src}.jpg`;
+  v.muted = true; v.loop = true; v.playsInline = true; v.preload = i < 2 ? 'auto' : 'metadata';
+  reel.appendChild(v); return v;
+});
+let cur = -1;
+function cut(n) {
+  if (cur >= 0) { vids[cur].classList.remove('cur'); vids[cur].pause(); }
+  cur = (n + TAKES.length) % TAKES.length;
+  const v = vids[cur];
+  v.currentTime = 0; v.classList.add('cur'); v.play().catch(() => {});
+  vids[(cur + 1) % TAKES.length].preload = 'auto';
+  tcEl.textContent = `TAKE ${String(cur + 1).padStart(2, '0')} ・ ${TAKES[cur].title}`;
+  flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+}
+addEventListener('click', e => { if (!e.target.closest('a')) cut(cur + 1); });
+addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'ArrowRight') { e.preventDefault(); cut(cur + 1); }
+  if (e.code === 'ArrowLeft') cut(cur - 1);
+});
+cut(0);
+</script>
+</body>
+</html>

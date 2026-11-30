@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SNOW LABS — entrance prototype: CORRIDOR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kurenaido&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#f4f1ea;color:#2b2b2b;font-family:'DotGothic16',ui-monospace,monospace;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+a{color:inherit}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;left:18px;bottom:16px;font-size:12px;letter-spacing:.12em;color:#77736b}
+.skip{position:fixed;right:18px;bottom:16px;font-size:12px;letter-spacing:.12em;color:#77736b;z-index:6}
+.go{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font-size:12px;letter-spacing:.12em;color:#2b2b2b}
+.intro{position:fixed;inset:0;z-index:5;background:#f4f1ea;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .6s}
+.intro.out{opacity:0;pointer-events:none}
+.intro h1{margin:0;font-family:'Zen Kurenaido',sans-serif;font-weight:400;font-size:clamp(34px,7vw,64px);letter-spacing:.12em}
+.bar{width:220px;height:12px;border:2px solid #2b2b2b;padding:2px}
+.bar i{display:block;height:100%;width:0;background:#2b2b2b}
+.pct{font-size:12px;letter-spacing:.14em}
+.enter{font:inherit;font-size:14px;letter-spacing:.2em;background:#2b2b2b;color:#f4f1ea;border:0;padding:10px 26px;cursor:pointer;visibility:hidden}
+.ready .enter{visibility:visible;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:.35}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="hud" id="hud">SCROLL / DRAG ・ ↑↓←→</div>
+<a class="go" id="go" target="_blank" rel="noopener" hidden></a>
+<a class="skip" href="../../index.html#works">SKIP INTRO &gt;&gt;</a>
+<div class="intro" id="intro">
+  <h1>SNOW LABS</h1>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="pct" id="pct">LOADING 0%</div>
+  <button class="enter" id="enter">ENTER</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* 紙に鉛筆で描いた廊下を歩く。扉に触れると絵に色が入り、押すと作品へ。
+   3Dモデルは使わず、平らな板に canvas で描いた線を貼っているだけ。 */
+/* 突き当たりの扉＝連絡先（index.html の「メッセージを送る」と同じフォーム） */
+const CONTACT = 'https://forms.gle/zLvEbzqVWQuzJLhJ7';
+/* SUI と FREEZE に映る Pollo.ai のロゴは、Pollo AI のコンテスト入賞作としてあえてそのまま載せている */
+const WORKS = [
+  { id: 'work-42', title: 'SUI' },
+  { id: 'work-41', title: 'FREEZE' },
+  { id: 'work-24', title: 'Just Create' },
+  { id: 'work-22-top', title: 'KIOKKU' },
+  { id: 'work-21', title: 'アテリア・スカイガーデン' },
+  { id: 'work-lostchord', title: 'LOST CHORD', href: 'https://snowlabs-games.itch.io/lost-chord', go: 'PLAY >>' },
+];
+const PAPER = '#f4f1ea', INK = '#2b2b2b', GAP = 5, L = WORKS.length * GAP + 12, HALF = 2;
+
+/* ---- 鉛筆の線 ---- */
+function wob(g, x1, y1, x2, y2, j = 2.2) {
+  for (let pass = 0; pass < 2; pass++) {
+    const n = Math.max(2, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 22));
+    g.beginPath(); g.moveTo(x1 + (Math.random() - .5) * j, y1 + (Math.random() - .5) * j);
+    for (let i = 1; i <= n; i++) g.lineTo(x1 + (x2 - x1) * i / n + (Math.random() - .5) * j, y1 + (y2 - y1) * i / n + (Math.random() - .5) * j);
+    g.stroke();
+  }
+}
+function sheet(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.fillStyle = PAPER; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < w * h / 260; i++) { g.fillStyle = `rgba(60,50,40,${Math.random() * .05})`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
+  g.strokeStyle = INK; g.lineWidth = 1.6; g.lineCap = 'round'; g.globalAlpha = .8;
+  draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+}
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(PAPER);
+scene.fog = new THREE.Fog(PAPER, 6, 22);
+const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 60);
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+const hits = [], posters = [], groups = [];
+let cx = 0, cy = 1.5, cz = 3;
+const mgr = new THREE.LoadingManager();
+const bar = document.getElementById('bar'), pct = document.getElementById('pct'), intro = document.getElementById('intro');
+mgr.onProgress = (u, n, total) => { const p = Math.round(n / total * 100); bar.style.width = p + '%'; pct.textContent = `LOADING ${p}%`; };
+mgr.onLoad = () => { bar.style.width = '100%'; pct.textContent = 'LOADING 100%'; intro.classList.add('ready'); };
+document.getElementById('enter').onclick = () => intro.classList.add('out');
+
+function build() {
+  /* 床と壁 */
+  const floorT = sheet(512, 512, (g, w, h) => { for (let x = 0; x <= w; x += 128) wob(g, x, 0, x, h); wob(g, 0, 250, w, 250); });
+  floorT.wrapS = floorT.wrapT = THREE.RepeatWrapping; floorT.repeat.set(2, L / 2);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, L), new THREE.MeshBasicMaterial({ map: floorT }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -L / 2 + 3); scene.add(floor);
+  const wallT = sheet(512, 512, (g, w, h) => {
+    wob(g, 0, h - 40, w, h - 40); wob(g, 0, h - 26, w, h - 26); wob(g, 0, 30, w, 30);
+    wob(g, 4, 30, 4, h - 40);
+    for (let i = 0; i < 9; i++) { const x = 60 + Math.random() * 400, y = 120 + Math.random() * 240; wob(g, x, y, x + 14, y - 10, 1); }
+  });
+  wallT.wrapS = THREE.RepeatWrapping; wallT.repeat.set(L / 3, 1);
+  [-1, 1].forEach(s => {
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(L, 3), new THREE.MeshBasicMaterial({ map: wallT }));
+    wall.rotation.y = -s * Math.PI / 2; wall.position.set(s * HALF, 1.5, -L / 2 + 3); scene.add(wall);
+  });
+
+  /* 扉（作品ごと） */
+  const loader = new THREE.TextureLoader(mgr);
+  WORKS.forEach((w, i) => {
+    const s = i % 2 ? 1 : -1, grp = new THREE.Group();
+    grp.position.set(s * 1.25, 1.3, -(i + 1) * GAP); grp.rotation.y = -s * 0.75;
+    const tex = sheet(360, 600, (g, W, H) => {
+      wob(g, 14, 14, W - 14, 14); wob(g, W - 14, 14, W - 14, H - 14); wob(g, W - 14, H - 14, 14, H - 14); wob(g, 14, H - 14, 14, 14);
+      wob(g, 34, 40, W - 34, 40); wob(g, W - 34, 40, W - 34, 216); wob(g, W - 34, 216, 34, 216); wob(g, 34, 216, 34, 40);
+      for (let x = 50; x < W - 20; x += 26) wob(g, x, 210, x + 90, 50, 3);
+      g.globalAlpha = 1; g.beginPath(); g.arc(W - 52, 380, 9, 0, 7); g.stroke();
+      g.fillStyle = INK; g.textAlign = 'center';
+      g.font = '22px "DotGothic16", monospace'; g.fillText('TAKE ' + String(i + 1).padStart(2, '0'), W / 2, 280);
+      g.font = (w.title.length > 8 ? 30 : 46) + 'px "Zen Kurenaido", sans-serif'; g.fillText(w.title, W / 2, 340);
+    });
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 2.3), new THREE.MeshBasicMaterial({ map: tex }));
+    door.userData = { i, href: '../../index.html#works' }; grp.add(door); hits.push(door);
+    const pm = new THREE.MeshBasicMaterial({ map: loader.load(`../../posters/${w.id}.jpg`), transparent: true, opacity: 0 });
+    const poster = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.675), pm);
+    poster.position.set(0, 0.66, 0.01); grp.add(poster); posters[i] = pm; groups[i] = grp;
+    scene.add(grp);
+  });
+
+  /* 突き当たり */
+  const endT = sheet(768, 512, (g, W, H) => {
+    wob(g, 30, 30, W - 30, 30); wob(g, W - 30, 30, W - 30, H - 30); wob(g, W - 30, H - 30, 30, H - 30); wob(g, 30, H - 30, 30, 30);
+    g.globalAlpha = 1; g.fillStyle = INK; g.textAlign = 'center';
+    g.font = '110px "Zen Kurenaido", sans-serif'; g.fillText('CONTACT →', W / 2, 250);
+    g.font = '26px "DotGothic16", monospace'; g.fillText('SNOW LABS ・ AI FILM STUDIO', W / 2, 340);
+  });
+  const end = new THREE.Mesh(new THREE.PlaneGeometry(3, 2), new THREE.MeshBasicMaterial({ map: endT }));
+  end.position.set(0, 1.4, -L + 5.5); end.userData = { i: -1, href: CONTACT }; scene.add(end); hits.push(end);
+}
+
+/* 雪（鉛筆の点） */
+const N = 420, sp = new Float32Array(N * 3);
+for (let i = 0; i < N; i++) { sp[i * 3] = (Math.random() - .5) * HALF * 2; sp[i * 3 + 1] = Math.random() * 4; sp[i * 3 + 2] = 3 - Math.random() * L; }
+const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0x8a867e, size: 0.02 })));
+
+/* ---- 歩く ---- */
+const ZMIN = -L + 9, ZMAX = 3;
+let tz = ZMAX, z = ZMAX, yawT = 0, yaw = 0, hover = null, drag = null, moved = 0;
+const walk = d => { watchClose(); tz = Math.max(ZMIN, Math.min(ZMAX, tz + d)); };
+
+/* 扉を押すと、その扉の前まで寄って、窓の中で作品が流れる。もう一度押すか Esc、歩き出すと戻る */
+const vid = document.createElement('video'); vid.playsInline = true; vid.loop = true;
+const hud = document.getElementById('hud'), go = document.getElementById('go'), HUD0 = hud.textContent;
+let watch = -1, vtex = null, still = null;
+function watchOpen(i) {
+  watchClose(); watch = i; hover = null; document.body.style.cursor = '';
+  const w = WORKS[i];
+  hud.textContent = `TAKE ${String(i + 1).padStart(2, '0')} ・ ${w.title} ・ CLICK / ESC`;
+  if (w.href) { go.href = w.href; go.textContent = w.go; go.hidden = false; }
+  vid.src = `../../videos/${w.id}.mp4`; vid.muted = false;
+  vid.onplaying = () => {
+    if (watch !== i || vtex) return;
+    vtex = new THREE.VideoTexture(vid); still = posters[i].map;
+    posters[i].map = vtex; posters[i].needsUpdate = true;
+  };
+  vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
+}
+function watchClose() {
+  if (watch < 0) return;
+  vid.pause(); vid.onplaying = null;
+  if (vtex) { posters[watch].map = still; posters[watch].needsUpdate = true; vtex.dispose(); vtex = null; }
+  watch = -1; hud.textContent = HUD0; go.hidden = true;
+}
+const enter = o => { if (o.userData.i >= 0) watchOpen(o.userData.i); else window.open(o.userData.href, '_blank', 'noopener'); };
+addEventListener('wheel', e => walk(-e.deltaY * 0.008), { passive: true });
+/* ↑↓で歩く、←→で首を振る。キーで向いた時は画面の真ん中にあるものを選び、Enterで入る */
+let byKey = false;
+const turn = d => { yawT = Math.max(-1.2, Math.min(1.2, yawT + d)); byKey = true; };
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); walk(-0.8); byKey = true; }
+  if (e.key === 'ArrowDown' || e.key === 's') { e.preventDefault(); walk(0.8); byKey = true; }
+  if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); turn(0.3); }
+  if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); turn(-0.3); }
+  if (e.key === 'Escape') watchClose();
+  if (e.key === 'Enter' && byKey && hover && intro.classList.contains('out')) enter(hover);
+});
+const ray = new THREE.Raycaster(), m = new THREE.Vector2();
+function pick(e) {
+  if (watch >= 0) return;
+  m.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(m, camera);
+  const h = ray.intersectObjects(hits)[0];
+  hover = h && h.distance < 9 ? h.object : null;
+  document.body.style.cursor = hover ? 'pointer' : '';
+}
+addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; moved = 0; });
+addEventListener('pointermove', e => {
+  if (drag && watch < 0) { walk((drag.y - e.clientY) * -0.02); moved += Math.abs(e.clientY - drag.y) + Math.abs(e.clientX - drag.x); drag = { x: e.clientX, y: e.clientY }; }
+  byKey = false; yawT = -(e.clientX / innerWidth - .5) * 1.1; pick(e);
+});
+addEventListener('pointerup', e => {
+  drag = null; if (moved > 8 || e.target.closest('a,button') || !intro.classList.contains('out')) return;
+  if (watch >= 0) { watchClose(); return; }
+  pick(e); if (hover) enter(hover);
+});
+
+let step = 0;
+function loop() {
+  const dz = (tz - z) * 0.08; z += dz; step += Math.abs(dz);
+  let tx = 0, ty = 1.5 + Math.sin(step * 3.2) * 0.035, tzz = z, tyaw = yawT;
+  if (watch >= 0) {
+    /* 窓（1.12 x 0.675）が画面にちょうど収まる距離まで寄る */
+    const g = groups[watch], ry = g.rotation.y, d = Math.max(0.675, 1.12 / camera.aspect) / 1.2 * 1.12 + 0.01;
+    tx = g.position.x + Math.sin(ry) * d; ty = g.position.y + 0.66; tzz = g.position.z + Math.cos(ry) * d; tyaw = ry;
+  }
+  yaw += (tyaw - yaw) * 0.08;
+  cx += (tx - cx) * 0.1; cy += (ty - cy) * 0.1;
+  cz = watch < 0 && Math.abs(cx) < 0.02 ? tzz : cz + (tzz - cz) * 0.1;
+  camera.position.set(cx, cy, cz);
+  camera.rotation.set(0, yaw, 0);
+  if (byKey) { camera.updateMatrixWorld(); pick({ clientX: innerWidth / 2, clientY: innerHeight / 2 }); }
+  posters.forEach((pm, i) => { const on = watch === i || (hover && hover.userData.i === i); pm.opacity += ((on ? 1 : 0) - pm.opacity) * 0.1; });
+  for (let i = 0; i < N; i++) { sp[i * 3 + 1] -= 0.006 + (i % 5) * 0.0015; sp[i * 3] += Math.sin(step + i) * 0.0008; if (sp[i * 3 + 1] < 0) sp[i * 3 + 1] = 4; }
+  sg.attributes.position.needsUpdate = true;
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+Promise.all([document.fonts.load('40px "Zen Kurenaido"'), document.fonts.load('22px "DotGothic16"')]).catch(() => {}).then(() => { build(); loop(); });
+</script>
+</body>
+</html>

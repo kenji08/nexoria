@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7W9P1Q79KJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-7W9P1Q79KJ');
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SNOW LABS — AI Film Studio</title>
@@ -21,300 +29,300 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+JP:wght@400;500&family=Noto+Serif+JP:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kurenaido&family=DotGothic16&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:#050507;color:#fafafa;font-family:'Inter','Noto Sans JP',sans-serif}
-a{color:inherit;text-decoration:none}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;transition:opacity .6s;touch-action:pan-y}
-main,.hd{position:relative;z-index:1}
-.serif{font-family:'Noto Serif JP',serif;font-weight:600}
-
-.hd{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,5vw,48px);transition:background .3s}
-.hd.solid{background:rgba(5,5,7,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.hd-name{letter-spacing:.18em;font-size:15px;white-space:nowrap}
-.hd-nav{display:flex;gap:clamp(14px,3vw,28px);align-items:center;font-size:12px;letter-spacing:.14em;color:#a1a1aa}
-.hd-nav a:hover{color:#fff}
-.hd-cta{background:#fff;color:#000;padding:8px 18px;border-radius:99px;font-weight:600;letter-spacing:.04em;white-space:nowrap}
-@media(max-width:640px){.hd-nav .nl{display:none}}
-
-.hero{height:100vh;height:100svh;position:relative;pointer-events:none}
-.hero-body{position:absolute;left:clamp(16px,5vw,48px);bottom:clamp(40px,9vh,88px)}
-.kicker{margin:0 0 14px;font-size:11.5px;letter-spacing:.24em;color:#a1a1aa}
-.hero h1{margin:0;font-size:clamp(44px,9vw,120px);line-height:1;letter-spacing:.06em;white-space:nowrap}
-.hint{position:absolute;right:clamp(16px,5vw,48px);bottom:clamp(40px,9vh,88px);font-size:11px;letter-spacing:.2em;color:#71717a}
-@media(max-width:640px){.hint{display:none}}
-
-.sec{padding:clamp(56px,9vw,112px) clamp(16px,5vw,48px)}
-.sec-head{display:flex;align-items:baseline;gap:16px;margin-bottom:28px}
-.sec-head h2{margin:0;font-size:clamp(22px,3vw,30px);letter-spacing:.06em}
-.sec-head span{font-size:12px;color:#71717a;letter-spacing:.06em}
-
-.sel{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-.tile{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:#000;cursor:pointer}
-.tile.main{grid-column:1/-1;aspect-ratio:21/9}
-.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.55) 60%,rgba(0,0,0,.9))}
-.cap{position:absolute;left:20px;right:20px;bottom:16px;z-index:1}
-.tc{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:10.5px;letter-spacing:.12em;color:#a1a1aa;margin-bottom:6px}
-.cap-title{margin:0 0 2px;font-size:17px}
-.tile.main .cap-title{font-size:24px}
-.cap-meta{margin:0;font-size:12px;color:#a1a1aa}
-@media(max-width:768px){.sel{grid-template-columns:1fr}.tile,.tile.main{aspect-ratio:16/10}}
-
-.log{columns:3 320px;column-gap:16px}
-.log-item{break-inside:avoid;margin:0 0 16px;min-height:120px;border-radius:14px}
-.log-item .twitter-tweet{margin:0 !important}
-.log-ph{border:1px dashed #27272a;border-radius:14px;padding:18px;font-size:12px;color:#71717a}
-.log-note{margin:0 0 24px;font-size:13px;color:#a1a1aa;line-height:1.8}
-
-.contact{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:24px;border-top:1px solid rgba(255,255,255,.08)}
-.contact h2{margin:0 0 8px;font-size:clamp(22px,3.5vw,30px)}
-.contact p{margin:0;font-size:13.5px;color:#a1a1aa}
-.btn{background:#fff;color:#000;padding:15px 34px;border-radius:99px;font-weight:600;font-size:14px}
-
-.creds{display:flex;gap:12px;flex-wrap:wrap}
-.cred{display:flex;align-items:center;gap:12px;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:13px 20px;font-size:12.5px;color:#d4d4d8;background:rgba(5,5,7,.6);transition:border-color .2s,background .2s}
-.cred:hover{border-color:#52525b;background:rgba(255,255,255,.06)}
-.cred-label{font-size:9.5px;font-weight:700;letter-spacing:.14em;color:#71717a;white-space:nowrap}
-.cred svg{width:16px;height:16px;fill:currentColor;flex-shrink:0;display:block}
-.ft{position:relative;z-index:1;padding:20px clamp(16px,5vw,48px);border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:11.5px;color:#71717a;background:#050507}
-.ft-links{display:flex;gap:20px;align-items:center}
-.ft-links a{display:inline-flex;color:#71717a}.ft-links a:hover{color:#fafafa}
-.ft-links svg{width:19px;height:19px;fill:currentColor;display:block}
-.lb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px}
-.lb.open{display:flex}
-.lb video{max-width:min(1080px,92vw);max-height:78vh;border-radius:12px;background:#000}
-.lb p{margin:0;font-size:14px;color:#a1a1aa}
+html,body{height:100%}
+body{margin:0;background:#f4f1ea;color:#2b2b2b;font-family:'DotGothic16',ui-monospace,monospace;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+a{color:inherit}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;left:18px;bottom:16px;font-size:12px;letter-spacing:.12em;color:#77736b}
+.pad{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border:2px solid rgba(43,43,43,.55);border-radius:50%;pointer-events:none;z-index:4}
+.pad i{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(43,43,43,.55)}
+@media (pointer:coarse){.hud .k{display:none}}
+@media (pointer:fine){.hud .t{display:none}}
+.skip{position:fixed;right:18px;bottom:16px;font-size:12px;letter-spacing:.12em;color:#77736b;z-index:6}
+.go{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);font-size:12px;letter-spacing:.12em;color:#2b2b2b}
+.intro{position:fixed;inset:0;z-index:5;background:#f4f1ea;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .6s}
+.intro.out{opacity:0;pointer-events:none}
+.intro h1{margin:0;font-family:'Zen Kurenaido',sans-serif;font-weight:400;font-size:clamp(34px,7vw,64px);letter-spacing:.12em}
+.bar{width:220px;height:12px;border:2px solid #2b2b2b;padding:2px}
+.bar i{display:block;height:100%;width:0;background:#2b2b2b}
+.pct{font-size:12px;letter-spacing:.14em}
+.enter{font:inherit;font-size:14px;letter-spacing:.2em;background:#2b2b2b;color:#f4f1ea;border:0;padding:10px 26px;cursor:pointer;visibility:hidden}
+.ready .enter{visibility:visible;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:.35}}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
+<canvas id="gl"></canvas>
+<div class="hud" id="hud"><span class="k">SCROLL / DRAG ・ ↑↓←→</span><span class="t">TOUCH &amp; HOLD ↑</span></div>
+<div class="pad" id="pad" hidden><i id="knob"></i></div>
+<a class="go" id="go" target="_blank" rel="noopener" hidden></a>
+<a class="skip" href="works.html#works">SKIP INTRO &gt;&gt;</a>
+<div class="intro" id="intro">
+  <h1>SNOW LABS</h1>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="pct" id="pct">LOADING 0%</div>
+  <button class="enter" id="enter">ENTER</button>
+</div>
 
-<header class="hd">
-  <a href="#top" class="hd-name serif">SNOW LABS</a>
-  <nav class="hd-nav">
-    <a href="#works" class="nl">WORKS</a>
-    <a href="#log" class="nl" hidden>LOG</a><!-- 2026-10-13 非表示（けんじさん指定・X投稿の棚は一旦しまう） -->
-    <a href="#contact" class="hd-cta">相談する</a>
-  </nav>
-</header>
-
-<main>
-  <section class="hero" id="top">
-    <div class="hero-body">
-      <p class="kicker">AI FILM STUDIO</p>
-      <h1 class="serif">SNOW LABS</h1>
-    </div>
-    <div class="hint">MOVE / TOUCH ・ SCROLL</div>
-  </section>
-
-  <section class="sec" id="works">
-    <div class="sec-head"><h2 class="serif">SELECTED</h2><span>代表作</span></div>
-    <div class="sel" id="sel"></div>
-  </section>
-
-  <section class="sec" id="press">
-    <div class="sec-head"><h2 class="serif">PRESS</h2><span>放送・受賞</span></div>
-    <div class="creds">
-<a class="cred" href="https://www.youtube.com/watch?v=hY3qp2EvDmk" target="_blank" rel="noopener">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-    <span class="cred-label">TV</span>
-    <span>テレビ朝日「AI大作戦」放送作品を見る →</span>
-  </a>
-<a class="cred" href="https://ai-creators.tech/news/highlights/the-ai-mission/" target="_blank" rel="noopener">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L21.6 9.2l-4.8 4.68 1.13 6.62L12 17.27 6.07 20.5l1.13-6.62L2.4 9.2l6.7-.94z"/></svg>
-    <span class="cred-label">CREATORS</span>
-    <span>AI Creators 公式ハイライト掲載 →</span>
-  </a>
-<a class="cred" href="https://x.com/HappyOysterAI/status/2088195619039178987" target="_blank" rel="noopener">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.26L21.6 9.2l-4.8 4.68 1.13 6.62L12 17.27 6.07 20.5l1.13-6.62L2.4 9.2l6.7-.94z"/></svg>
-    <span class="cred-label">AWARD</span>
-    <span>The OyStar Awards Top 10 Winnerに選出 →</span>
-  </a>
-    </div>
-  </section>
-
-  <!-- 2026-10-13 非表示（けんじさん指定）: X投稿を並べる LOG。hidden を外せば戻る -->
-  <section class="sec" id="log" hidden>
-    <div class="sec-head"><h2 class="serif">LOG</h2><span>最近の制作（Xより）</span></div>
-    <p class="log-note">※試作: 下のURL配列に1行足すだけで増える棚。URL待ち。</p>
-    <div class="log" id="logList"></div>
-  </section>
-
-  <section class="sec contact" id="contact">
-    <div>
-      <h2 class="serif">制作のご相談、まずは一言から。</h2>
-      <p>尺・商品・載せる場所の3つが分かれば、目安をお返しできます。</p>
-    </div>
-    <a class="btn" href="https://forms.gle/zLvEbzqVWQuzJLhJ7" target="_blank" rel="noopener">メッセージを送る</a>
-  </section>
-</main>
-
-<footer class="ft">
-  <span>© 2026 SNOW LABS</span>
-  <div class="ft-links">
-    <a href="https://www.youtube.com/@SnowLabs" target="_blank" rel="noopener" aria-label="YouTube">
-      <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-    </a>
-    <!-- 2026-10-13 非表示（けんじさん指定）
-    <a href="https://x.com/nmkenji" target="_blank" rel="noopener" aria-label="X (Twitter)">
-      <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-    </a>
-    -->
-    <a href="https://www.instagram.com/kenji0031/" target="_blank" rel="noopener" aria-label="Instagram">
-      <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
-    </a>
-  </div>
-</footer>
-
-<div class="lb" id="lb"><video id="lbv" controls playsinline></video><p id="lbt"></p></div>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-/* ===== 作品データ: ここに1行足せば増える ===== */
-const SELECTED = [
-  { src: 'videos/work-42.mp4', poster: 'posters/work-42.jpg', title: 'SUI', meta: 'アイデアが乾く前に。 — 架空のクリエイター向け補水飲料CM', },
-  { src: 'videos/work-41.mp4', poster: 'posters/work-41.jpg', title: 'FREEZE', meta: 'スクランブル交差点の時間が止まる' },
-  { src: 'videos/work-24.mp4', poster: 'posters/work-24.jpg', title: 'Just Create', meta: "Don't wait for inspiration" },
-  { src: 'videos/work-22-top.mp4', poster: 'posters/work-22-top.jpg', title: 'KIOKKU', meta: '次世代メモリーカメラ' },
-  { src: 'videos/work-21.mp4', poster: 'posters/work-21.jpg', title: 'アテリア・スカイガーデン', meta: '架空のゲームオープニング' },
-  { src: 'videos/work-lostchord.mp4', poster: 'posters/work-lostchord.jpg', title: 'LOST CHORD', meta: 'プレイに合わせて曲が変わる横スクロールシューティング（ブラウザで遊べる）', href: 'https://snowlabs-games.itch.io/lost-chord' },
+/* 紙に鉛筆で描いた廊下を歩く。扉に触れると絵に色が入り、押すと作品へ。
+   3Dモデルは使わず、平らな板に canvas で描いた線を貼っているだけ。 */
+/* 突き当たりの扉＝連絡先（works.html の「メッセージを送る」と同じフォーム） */
+const CONTACT = 'https://forms.gle/zLvEbzqVWQuzJLhJ7';
+/* SUI と FREEZE に映る Pollo.ai のロゴは、Pollo AI のコンテスト入賞作としてあえてそのまま載せている */
+const WORKS = [
+  { id: 'work-46', title: 'Still Human' },
+  { id: 'work-45', title: 'The Little Repairman' },
+  { id: 'work-42', title: 'SUI' },
+  { id: 'work-41', title: 'FREEZE' },
+  { id: 'work-24', title: 'Just Create' },
+  { id: 'work-22-top', title: 'KIOKKU' },
+  { id: 'work-21', title: 'アテリア・スカイガーデン' },
+  { id: 'work-lostchord', title: 'LOST CHORD', href: 'https://snowlabs-games.itch.io/lost-chord', go: 'PLAY >>' },
 ];
-const LOG = [
-  // 載せたいX投稿のURLを1行ずつ
+/* 映像の扉のあと、突き当たりの手前で左右に向かい合う「Webの扉」。その場では再生せず、新しいタブで開く */
+const WEBS = [
+  { title: 'XMAS LAB', url: 'nexoria.lomo.jp/lab/xmas', href: '../lab/xmas/', poster: '../lab/xmas/og/index.png' },
+  { title: 'WEB WORKS', url: 'nexoria.lomo.jp/works', href: '../works.html', poster: 'posters/web-works.jpg' },
 ];
+const PAPER = '#f4f1ea', INK = '#2b2b2b', GAP = 5, L = (WORKS.length + 1) * GAP + 12, HALF = 2;
 
-/* ===== SELECTED ===== */
-const sel = document.getElementById('sel');
-const tc = s => { s = Math.floor(s); return '00:' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
-SELECTED.forEach((w, i) => {
-  const el = document.createElement('div');
-  el.className = 'tile' + (w.main ? ' main' : '');
-  el.innerHTML = `<video src="${w.src}${w.poster ? '' : '#t=2'}" ${w.poster ? `poster="${w.poster}"` : ''} muted loop playsinline preload="metadata"></video>
-    <div class="cap"><div class="tc">TAKE ${String(i + 1).padStart(2, '0')} ・ <span class="d">--:--:--</span></div>
-    <p class="cap-title serif">${w.title}</p><p class="cap-meta">${w.meta}</p></div>`;
-  const v = el.querySelector('video');
-  v.addEventListener('loadedmetadata', () => { el.querySelector('.d').textContent = tc(v.duration); });
-  el.onmouseenter = () => v.play().catch(() => {});
-  el.onmouseleave = () => v.pause();
-  el.onclick = () => (w.href ? window.open(w.href, '_blank', 'noopener') : openLb(w));
-  sel.appendChild(el);
+/* ---- 鉛筆の線 ---- */
+function wob(g, x1, y1, x2, y2, j = 2.2) {
+  for (let pass = 0; pass < 2; pass++) {
+    const n = Math.max(2, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 22));
+    g.beginPath(); g.moveTo(x1 + (Math.random() - .5) * j, y1 + (Math.random() - .5) * j);
+    for (let i = 1; i <= n; i++) g.lineTo(x1 + (x2 - x1) * i / n + (Math.random() - .5) * j, y1 + (y2 - y1) * i / n + (Math.random() - .5) * j);
+    g.stroke();
+  }
+}
+function sheet(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  g.fillStyle = PAPER; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < w * h / 260; i++) { g.fillStyle = `rgba(60,50,40,${Math.random() * .05})`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
+  g.strokeStyle = INK; g.lineWidth = 1.6; g.lineCap = 'round'; g.globalAlpha = .8;
+  draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+}
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(PAPER);
+scene.fog = new THREE.Fog(PAPER, 6, 22);
+const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 60);
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+
+const hits = [], posters = [], groups = [];
+let cx = 0, cy = 1.5, cz = 3;
+const mgr = new THREE.LoadingManager();
+const bar = document.getElementById('bar'), pct = document.getElementById('pct'), intro = document.getElementById('intro');
+mgr.onProgress = (u, n, total) => { const p = Math.round(n / total * 100); bar.style.width = p + '%'; pct.textContent = `LOADING ${p}%`; };
+mgr.onLoad = () => { bar.style.width = '100%'; pct.textContent = 'LOADING 100%'; intro.classList.add('ready'); };
+document.getElementById('enter').onclick = () => intro.classList.add('out');
+
+function build() {
+  /* 床と壁 */
+  const floorT = sheet(512, 512, (g, w, h) => { for (let x = 0; x <= w; x += 128) wob(g, x, 0, x, h); wob(g, 0, 250, w, 250); });
+  floorT.wrapS = floorT.wrapT = THREE.RepeatWrapping; floorT.repeat.set(2, L / 2);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, L), new THREE.MeshBasicMaterial({ map: floorT }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -L / 2 + 3); scene.add(floor);
+  const wallT = sheet(512, 512, (g, w, h) => {
+    wob(g, 0, h - 40, w, h - 40); wob(g, 0, h - 26, w, h - 26); wob(g, 0, 30, w, 30);
+    wob(g, 4, 30, 4, h - 40);
+    for (let i = 0; i < 9; i++) { const x = 60 + Math.random() * 400, y = 120 + Math.random() * 240; wob(g, x, y, x + 14, y - 10, 1); }
+  });
+  wallT.wrapS = THREE.RepeatWrapping; wallT.repeat.set(L / 3, 1);
+  [-1, 1].forEach(s => {
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(L, 3), new THREE.MeshBasicMaterial({ map: wallT }));
+    wall.rotation.y = -s * Math.PI / 2; wall.position.set(s * HALF, 1.5, -L / 2 + 3); scene.add(wall);
+  });
+
+  /* 扉（作品ごと） */
+  const loader = new THREE.TextureLoader(mgr);
+  WORKS.forEach((w, i) => {
+    const s = i % 2 ? 1 : -1, grp = new THREE.Group();
+    grp.position.set(s * 1.25, 1.3, -(i + 1) * GAP); grp.rotation.y = -s * 0.75;
+    const tex = sheet(360, 600, (g, W, H) => {
+      wob(g, 14, 14, W - 14, 14); wob(g, W - 14, 14, W - 14, H - 14); wob(g, W - 14, H - 14, 14, H - 14); wob(g, 14, H - 14, 14, 14);
+      wob(g, 34, 40, W - 34, 40); wob(g, W - 34, 40, W - 34, 216); wob(g, W - 34, 216, 34, 216); wob(g, 34, 216, 34, 40);
+      for (let x = 50; x < W - 20; x += 26) wob(g, x, 210, x + 90, 50, 3);
+      g.globalAlpha = 1; g.beginPath(); g.arc(W - 52, 380, 9, 0, 7); g.stroke();
+      g.fillStyle = INK; g.textAlign = 'center';
+      g.font = '22px "DotGothic16", monospace'; g.fillText('TAKE ' + String(i + 1).padStart(2, '0'), W / 2, 280);
+      g.font = (w.title.length > 8 ? 30 : 46) + 'px "Zen Kurenaido", sans-serif'; g.fillText(w.title, W / 2, 340);
+    });
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 2.3), new THREE.MeshBasicMaterial({ map: tex }));
+    door.userData = { i, href: 'works.html#works' }; grp.add(door); hits.push(door);
+    const pm = new THREE.MeshBasicMaterial({ map: loader.load(`posters/${w.id}.jpg`), transparent: true, opacity: 0 });
+    const poster = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.675), pm);
+    poster.position.set(0, 0.66, 0.01); grp.add(poster); posters[i] = pm; groups[i] = grp;
+    scene.add(grp);
+  });
+
+  /* Webの扉（窓は鉛筆で描いたブラウザ） */
+  WEBS.forEach((w, k) => {
+    const i = WORKS.length + k, s = k ? 1 : -1, grp = new THREE.Group();
+    grp.position.set(s * 1.25, 1.3, -(WORKS.length + 1) * GAP); grp.rotation.y = -s * 0.75;
+    const tex = sheet(360, 600, (g, W, H) => {
+      wob(g, 14, 14, W - 14, 14); wob(g, W - 14, 14, W - 14, H - 14); wob(g, W - 14, H - 14, 14, H - 14); wob(g, 14, H - 14, 14, 14);
+      wob(g, 34, 40, W - 34, 40); wob(g, W - 34, 40, W - 34, 216); wob(g, W - 34, 216, 34, 216); wob(g, 34, 216, 34, 40);
+      wob(g, 34, 70, W - 34, 70);
+      g.globalAlpha = 1; [52, 70, 88].forEach(x => { g.beginPath(); g.arc(x, 55, 6, 0, 7); g.stroke(); });
+      g.globalAlpha = .8; wob(g, 110, 47, W - 50, 47, 1.4); wob(g, W - 50, 47, W - 50, 63, 1.4); wob(g, W - 50, 63, 110, 63, 1.4); wob(g, 110, 63, 110, 47, 1.4);
+      wob(g, 56, 96, 190, 96, 1.6); wob(g, 56, 112, 150, 112, 1.6);
+      wob(g, 56, 132, 180, 132); wob(g, 180, 132, 180, 196); wob(g, 180, 196, 56, 196); wob(g, 56, 196, 56, 132);
+      wob(g, 56, 132, 180, 196, 3); wob(g, 180, 132, 56, 196, 3);
+      for (let y = 140; y < 200; y += 14) wob(g, 200, y, W - 56, y, 1.6);
+      g.globalAlpha = 1; g.beginPath(); g.arc(W - 52, 380, 9, 0, 7); g.stroke();
+      g.fillStyle = INK; g.textAlign = 'center';
+      g.font = '13px "DotGothic16", monospace'; g.fillText(w.url, (110 + W - 50) / 2, 59);
+      g.font = '22px "DotGothic16", monospace'; g.fillText('WEB ' + String(k + 1).padStart(2, '0'), W / 2, 280);
+      g.font = '46px "Zen Kurenaido", sans-serif'; g.fillText(w.title, W / 2, 340);
+    });
+    const door = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 2.3), new THREE.MeshBasicMaterial({ map: tex }));
+    door.userData = { i, web: k, href: w.href }; grp.add(door); hits.push(door);
+    /* 窓（1.12 x 0.675）に合わせて、はみ出す左右を切る */
+    const pt = loader.load(w.poster, t => { const r = (1.12 / 0.675) / (t.image.width / t.image.height); if (r < 1) { t.repeat.x = r; t.offset.x = (1 - r) / 2; } });
+    const pm = new THREE.MeshBasicMaterial({ map: pt, transparent: true, opacity: 0 });
+    const poster = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.675), pm);
+    poster.position.set(0, 0.66, 0.01); grp.add(poster); posters[i] = pm; groups[i] = grp;
+    scene.add(grp);
+  });
+
+  /* 突き当たり */
+  const endT = sheet(768, 512, (g, W, H) => {
+    wob(g, 30, 30, W - 30, 30); wob(g, W - 30, 30, W - 30, H - 30); wob(g, W - 30, H - 30, 30, H - 30); wob(g, 30, H - 30, 30, 30);
+    g.globalAlpha = 1; g.fillStyle = INK; g.textAlign = 'center';
+    g.font = '110px "Zen Kurenaido", sans-serif'; g.fillText('CONTACT →', W / 2, 250);
+    g.font = '26px "DotGothic16", monospace'; g.fillText('SNOW LABS ・ AI FILM / WEB', W / 2, 340);
+  });
+  const end = new THREE.Mesh(new THREE.PlaneGeometry(3, 2), new THREE.MeshBasicMaterial({ map: endT }));
+  end.position.set(0, 1.4, -L + 5.5); end.userData = { i: -1, href: CONTACT }; scene.add(end); hits.push(end);
+}
+
+/* 雪（鉛筆の点） */
+const N = 420, sp = new Float32Array(N * 3);
+for (let i = 0; i < N; i++) { sp[i * 3] = (Math.random() - .5) * HALF * 2; sp[i * 3 + 1] = Math.random() * 4; sp[i * 3 + 2] = 3 - Math.random() * L; }
+const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0x8a867e, size: 0.02 })));
+
+/* ---- 歩く ---- */
+const ZMIN = -L + 9, ZMAX = 3;
+let tz = ZMAX, z = ZMAX, yawT = 0, yaw = 0, hover = null, drag = null, moved = 0;
+const walk = d => { watchClose(); tz = Math.max(ZMIN, Math.min(ZMAX, tz + d)); };
+
+/* 扉を押すと、その扉の前まで寄って、窓の中で作品が流れる。もう一度押すか Esc、歩き出すと戻る */
+const vid = document.createElement('video'); vid.playsInline = true; vid.loop = true;
+const hud = document.getElementById('hud'), go = document.getElementById('go'), HUD0 = hud.innerHTML;
+let watch = -1, vtex = null, still = null;
+function watchOpen(i) {
+  watchClose(); watch = i; hover = null; document.body.style.cursor = '';
+  const w = WORKS[i];
+  hud.textContent = `TAKE ${String(i + 1).padStart(2, '0')} ・ ${w.title} ・ CLICK / ESC`;
+  if (w.href) { go.href = w.href; go.textContent = w.go; go.hidden = false; }
+  vid.src = `videos/${w.id}.mp4`; vid.muted = false;
+  vid.onplaying = () => {
+    if (watch !== i || vtex) return;
+    vtex = new THREE.VideoTexture(vid); still = posters[i].map;
+    posters[i].map = vtex; posters[i].needsUpdate = true;
+  };
+  vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
+}
+function watchClose() {
+  if (watch < 0) return;
+  vid.pause(); vid.onplaying = null;
+  if (vtex) { posters[watch].map = still; posters[watch].needsUpdate = true; vtex.dispose(); vtex = null; }
+  watch = -1; hud.innerHTML = HUD0; go.hidden = true;
+}
+const enter = o => { if (o.userData.i >= 0 && o.userData.web === undefined) watchOpen(o.userData.i); else window.open(o.userData.href, '_blank', 'noopener'); };
+addEventListener('wheel', e => walk(-e.deltaY * 0.008), { passive: true });
+/* ↑↓で歩く、←→で首を振る。キーで向いた時は画面の真ん中にあるものを選び、Enterで入る */
+let byKey = false;
+const turn = d => { yawT = Math.max(-1.2, Math.min(1.2, yawT + d)); byKey = true; };
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); walk(-0.8); byKey = true; }
+  if (e.key === 'ArrowDown' || e.key === 's') { e.preventDefault(); walk(0.8); byKey = true; }
+  if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); turn(0.3); }
+  if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); turn(-0.3); }
+  if (e.key === 'Escape') watchClose();
+  if (e.key === 'Enter' && byKey && hover && intro.classList.contains('out')) enter(hover);
 });
-
-const lb = document.getElementById('lb'), lbv = document.getElementById('lbv');
-function openLb(w) {
-  lbv.src = w.src; lbv.muted = false;
-  document.getElementById('lbt').textContent = w.title + ' — ' + w.meta;
-  lb.classList.add('open');
-  lbv.play().catch(() => { lbv.muted = true; lbv.play().catch(() => {}); });
+const ray = new THREE.Raycaster(), m = new THREE.Vector2();
+function pick(e) {
+  if (watch >= 0) return;
+  m.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(m, camera);
+  const h = ray.intersectObjects(hits)[0];
+  hover = h && h.distance < 9 ? h.object : null;
+  document.body.style.cursor = hover ? 'pointer' : '';
 }
-lb.onclick = e => { if (e.target !== lbv) { lb.classList.remove('open'); lbv.pause(); lbv.removeAttribute('src'); lbv.load(); } };
-addEventListener('keydown', e => { if (e.key === 'Escape') lb.click(); });
-
-/* ===== LOG: 見えてきたらXの埋め込みを読み込む ===== */
-const logList = document.getElementById('logList');
-if (!LOG.length) logList.innerHTML = '<div class="log-ph">ここにX投稿が並びます</div>';
-LOG.forEach(url => {
-  const d = document.createElement('div');
-  d.className = 'log-item';
-  d.innerHTML = `<blockquote class="twitter-tweet" data-theme="dark" data-dnt="true" data-conversation="none"><a href="${url.replace('x.com', 'twitter.com')}">${url}</a></blockquote>`;
-  logList.appendChild(d);
+/* タッチ: 触れた場所がスティックの中心になる。上へ倒している間は歩き続け、左右で首を振る */
+const pad = document.getElementById('pad'), knob = document.getElementById('knob'), JR = 46;
+let joy = null;
+const joyEnd = () => { joy = null; pad.hidden = true; };
+addEventListener('pointercancel', joyEnd);
+addEventListener('pointerdown', e => {
+  drag = { x: e.clientX, y: e.clientY }; moved = 0;
+  if (e.pointerType === 'mouse' || watch >= 0 || e.target.closest('a,button') || !intro.classList.contains('out')) return;
+  joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY, dx: 0, dy: 0 };
+  pad.style.left = joy.ox + 'px'; pad.style.top = joy.oy + 'px'; knob.style.transform = '';
 });
-new IntersectionObserver((es, ob) => {
-  if (!es.some(e => e.isIntersecting)) return;
-  ob.disconnect();
-  const s = document.createElement('script');
-  s.src = 'https://platform.twitter.com/widgets.js'; s.async = true;
-  document.body.appendChild(s);
-}, { rootMargin: '400px' }).observe(logList);
-
-/* ===== 糸でできた水面（サイト全体の背景） ===== */
-const cv = document.getElementById('c'), ctx = cv.getContext('2d');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let W, H, S, R, C, cur, prev, mobile;
-function init() {
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  W = innerWidth; H = innerHeight;
-  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  mobile = W < 700;
-  S = mobile ? 14 : 13;
-  R = Math.ceil(H / S) + 3; C = Math.ceil(W / S) + 3;
-  cur = new Float32Array(R * C); prev = new Float32Array(R * C);
-}
-function disturb(x, y, amt, rad) {
-  const c0 = Math.round(x / S) + 1, r0 = Math.round(y / S) + 1;
-  for (let dr = -rad; dr <= rad; dr++) for (let dc = -rad; dc <= rad; dc++) {
-    const r = r0 + dr, c = c0 + dc;
-    if (r < 1 || r >= R - 1 || c < 1 || c >= C - 1) continue;
-    const d = Math.hypot(dr, dc) / rad; if (d > 1) continue;
-    cur[r * C + c] += amt * (1 - d * d);
-  }
-}
-function step() {
-  for (let r = 1; r < R - 1; r++) for (let c = 1; c < C - 1; c++) {
-    const i = r * C + c;
-    prev[i] = ((cur[i - 1] + cur[i + 1] + cur[i - C] + cur[i + C]) * 0.5 - prev[i]) * 0.982;
-  }
-  const t = cur; cur = prev; prev = t;
-}
-const B = 8, paths = Array.from({ length: B }, () => []);
-function draw() {
-  ctx.clearRect(0, 0, W, H);
-  for (const p of paths) p.length = 0;
-  for (let r = 1; r < R - 1; r++) {
-    const y0 = (r - 1) * S; let px = -S, py = y0 + cur[r * C] * 0.5;
-    for (let c = 1; c < C; c++) {
-      const h = cur[r * C + c], x = (c - 1) * S, y = y0 + h * 0.5;
-      paths[Math.min(B - 1, Math.floor(Math.abs(h) / 4))].push(px, py, x, y);
-      px = x; py = y;
-    }
-  }
-  for (let b = 0; b < B; b++) {
-    const s = paths[b]; if (!s.length) continue;
-    ctx.strokeStyle = `rgba(${200 + b * 6},${225 + b * 3},255,${(mobile ? 0.2 : 0.1) + b * 0.1})`;
-    ctx.beginPath();
-    for (let k = 0; k < s.length; k += 4) { ctx.moveTo(s[k], s[k + 1]); ctx.lineTo(s[k + 2], s[k + 3]); }
-    ctx.stroke();
-  }
-}
-let last = null, idleAt = 0, nextDrop = 0, lastScroll = scrollY;
 addEventListener('pointermove', e => {
-  const x = e.clientX, y = e.clientY;
-  if (last) {
-    const dist = Math.hypot(x - last.x, y - last.y), n = Math.max(1, Math.ceil(dist / S)), amt = Math.min(dist, 60) * 0.7;
-    for (let k = 1; k <= n; k++) disturb(last.x + (x - last.x) * k / n, last.y + (y - last.y) * k / n, amt / n, 2);
+  if (joy) {
+    if (e.pointerId !== joy.id) return;
+    let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const d = Math.hypot(dx, dy);
+    if (d > 8) { moved = 99; pad.hidden = false; }
+    if (d > JR) { dx *= JR / d; dy *= JR / d; }
+    joy.dx = dx / JR; joy.dy = dy / JR; knob.style.transform = `translate(${dx}px,${dy}px)`;
+    return;
   }
-  last = { x, y }; idleAt = performance.now();
-}, { passive: true });
-addEventListener('pointerdown', e => { if (scrollY < H * 0.5) disturb(e.clientX, e.clientY, 90, 3); });
-addEventListener('pointerleave', () => { last = null; });
-let lastTouch = null;
-addEventListener('touchmove', e => {
-  const t = e.touches[0]; if (!t) return;
-  if (lastTouch) disturb(t.clientX, t.clientY, Math.min(Math.hypot(t.clientX - lastTouch.x, t.clientY - lastTouch.y), 40) * 1.5, 3);
-  lastTouch = { x: t.clientX, y: t.clientY }; idleAt = performance.now();
-}, { passive: true });
-addEventListener('touchend', () => { lastTouch = null; });
-/* スクロールすると水面が引っぱられる。ヒーローを過ぎたら背景として薄くする */
-addEventListener('scroll', () => {
-  const dy = scrollY - lastScroll; lastScroll = scrollY;
-  if (Math.abs(dy) > 2) disturb(Math.random() * W, dy > 0 ? H - S * 2 : S * 2, Math.min(Math.abs(dy), 80) * 0.6, 3);
-  cv.style.opacity = scrollY > H * 0.6 ? 0.45 : 1;
-  document.querySelector('.hd').classList.toggle('solid', scrollY > H * 0.6);
-}, { passive: true });
-addEventListener('resize', init);
-function loop(now) {
-  if (now - idleAt > 1500 && now > nextDrop) {
-    disturb(Math.random() * W, Math.random() * H, (mobile ? 100 : 60) + Math.random() * 60, mobile ? 3 : 2);
-    nextDrop = now + (mobile ? 500 : 900) + Math.random() * (mobile ? 900 : 1600);
+  if (e.pointerType !== 'mouse') return;
+  if (drag && watch < 0) { walk((drag.y - e.clientY) * -0.02); moved += Math.abs(e.clientY - drag.y) + Math.abs(e.clientX - drag.x); drag = { x: e.clientX, y: e.clientY }; }
+  byKey = false; yawT = -(e.clientX / innerWidth - .5) * 1.1; pick(e);
+});
+addEventListener('pointerup', e => {
+  drag = null; joyEnd(); if (moved > 8 || e.target.closest('a,button') || !intro.classList.contains('out')) return;
+  if (watch >= 0) { watchClose(); return; }
+  pick(e); if (hover) enter(hover);
+});
+
+let step = 0, hudWeb = -1;
+function loop() {
+  const dz = (tz - z) * 0.08; z += dz; step += Math.abs(dz);
+  if (joy && watch < 0) {
+    if (Math.abs(joy.dy) > 0.2) walk(joy.dy * 0.05);
+    if (Math.abs(joy.dx) > 0.2) yawT = Math.max(-1.2, Math.min(1.2, yawT - joy.dx * 0.015));
+    byKey = true; /* 画面の真ん中に来た扉に色が入る */
   }
-  step(); draw(); requestAnimationFrame(loop);
+  let tx = 0, ty = 1.5 + Math.sin(step * 3.2) * 0.035, tzz = z, tyaw = yawT;
+  if (watch >= 0) {
+    /* 窓（1.12 x 0.675）が画面にちょうど収まる距離まで寄る */
+    const g = groups[watch], ry = g.rotation.y, d = Math.max(0.675, 1.12 / camera.aspect) / 1.2 * 1.12 + 0.01;
+    tx = g.position.x + Math.sin(ry) * d; ty = g.position.y + 0.66; tzz = g.position.z + Math.cos(ry) * d; tyaw = ry;
+  }
+  yaw += (tyaw - yaw) * 0.08;
+  cx += (tx - cx) * 0.1; cy += (ty - cy) * 0.1;
+  cz = watch < 0 && Math.abs(cx) < 0.02 ? tzz : cz + (tzz - cz) * 0.1;
+  camera.position.set(cx, cy, cz);
+  camera.rotation.set(0, yaw, 0);
+  if (byKey) { camera.updateMatrixWorld(); pick({ clientX: innerWidth / 2, clientY: innerHeight / 2 }); }
+  /* Webの扉に色が入っている間は、行き先を HUD に出す */
+  const hw = watch < 0 && hover && hover.userData.web !== undefined ? hover.userData.web : -1;
+  if (hw !== hudWeb) { hudWeb = hw; if (watch < 0) { if (hw < 0) hud.innerHTML = HUD0; else hud.textContent = `WEB ${String(hw + 1).padStart(2, '0')} ・ ${WEBS[hw].title} ・ OPEN ↗`; } }
+  posters.forEach((pm, i) => { const on = watch === i || (hover && hover.userData.i === i); pm.opacity += ((on ? 1 : 0) - pm.opacity) * 0.1; });
+  for (let i = 0; i < N; i++) { sp[i * 3 + 1] -= 0.006 + (i % 5) * 0.0015; sp[i * 3] += Math.sin(step + i) * 0.0008; if (sp[i * 3 + 1] < 0) sp[i * 3 + 1] = 4; }
+  sg.attributes.position.needsUpdate = true;
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
 }
-init();
-/* 開いた瞬間に動いていると分かるよう、最初に雫をいくつか落とす */
-if (!reduce) [0, 250, 500, 800].forEach(ms => setTimeout(() => disturb(W * (0.2 + Math.random() * 0.6), H * (0.15 + Math.random() * 0.5), 140, 3), ms));
-if (reduce) draw(); else requestAnimationFrame(loop);
+Promise.all([document.fonts.load('40px "Zen Kurenaido"'), document.fonts.load('22px "DotGothic16"')]).catch(() => {}).then(() => { build(); loop(); });
 </script>
 </body>
 </html>
