@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7W9P1Q79KJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-7W9P1Q79KJ');
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Xmas Lab</title>
@@ -69,6 +77,7 @@ const WORKS = [
   { path: 'snow-globe/', title: 'SNOW GLOBE', text: 'つかんで振ると、ガラスの中で雪とラメが舞い上がり、ゆっくり積もる。オルゴールつき。', tags: ['three.js', '振る', '音'] },
   { path: 'knit-sweater/', title: 'KNIT SWEATER', text: '一目ずつ塗って、クリスマスセーターを編む。「おまかせ」で下の段から模様が編み上がる。', tags: ['Canvas', 'ドット絵', '保存できる'] },
   { path: 'advent-doors/', title: 'ADVENT DOORS', text: '24枚の扉をあけると、奥で小さな冬の場面が動いている。あけた扉は次に来ても覚えている。', tags: ['CSS 3D', 'Canvas', '毎日あける'] },
+  { path: 'glass-blocks/', title: 'GLASS BLOCKS', text: '夜のガラスブロックの壁。なぞると奥に灯りがともり、隣へにじむ。息を吹きかけると白く曇る。イブの夜はぜんぶ灯る。', tags: ['シェーダー', 'マイク', '息で曇る'] },
 ];
 const grid = document.getElementById('grid');
 // サムネイルは本物のページを縮小表示。画面外に出たら外して重さを抑える

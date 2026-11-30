@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7W9P1Q79KJ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-7W9P1Q79KJ');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glass Blocks</title>
+<meta name="description" content="夜のガラスブロックの壁。なぞると奥に灯りがともって、隣へゆっくりにじんでいく。息を吹きかけると、ガラスが白く曇る。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XMAS LAB">
+<meta property="og:url" content="https://nexoria.lomo.jp/lab/xmas/glass-blocks/">
+<meta property="og:title" content="GLASS BLOCKS — XMAS LAB">
+<meta property="og:description" content="夜のガラスブロックの壁。なぞると奥に灯りがともって、隣へゆっくりにじんでいく。息を吹きかけると、ガラスが白く曇る。">
+<meta property="og:image" content="https://nexoria.lomo.jp/lab/xmas/og/glass-blocks.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="../share.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: #06080d; color: #f1ece4; font-family: 'Outfit', sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: pointer; }
+  .head { position: fixed; top: 24px; left: 24px; pointer-events: none; text-shadow: 0 1px 14px rgba(0,0,0,.7); }
+  .head h1 { font-weight: 200; font-size: clamp(22px, 4vw, 32px); letter-spacing: .32em; }
+  .head p { margin-top: 8px; font-size: 13px; font-weight: 300; opacity: .6; letter-spacing: .06em; }
+  .back { position: fixed; top: 24px; right: 24px; color: #f1ece4; opacity: .6; text-decoration: none; font-size: 13px; letter-spacing: .1em; text-shadow: 0 1px 10px rgba(0,0,0,.7); }
+  .hint { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); pointer-events: none; text-align: center; max-width: calc(100vw - 32px);
+          font-size: 13px; letter-spacing: .14em; color: rgba(255,255,255,.72); text-shadow: 0 1px 12px rgba(0,0,0,.8); transition: opacity 1.2s;
+          padding: 7px 14px; border-radius: 999px; background: rgba(8,10,14,.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .hint.hide { opacity: 0; }
+  .bar { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 6px 8px;
+         border-radius: 999px; background: rgba(12,14,20,.55); border: 1px solid rgba(241,236,228,.14); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .bar button { font: inherit; font-size: 13px; letter-spacing: .06em; color: #f1ece4; background: none; border: 1px solid transparent; padding: 8px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+  .bar button:hover { border-color: rgba(241,236,228,.25); }
+  .bar button.on { border-color: rgba(255,200,140,.5); color: #ffd9b0; }
+  .meter { width: 0; height: 4px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; transition: width .4s; }
+  .meter.on { width: 60px; margin-right: 8px; }
+  .meter i { display: block; height: 100%; width: 0; background: #ffd9b0; }
+  body.og .head, body.og .back, body.og .hint, body.og .bar { display: none; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<div class="head">
+  <h1>GLASS BLOCKS</h1>
+  <p>なぞると灯る ・ 長押しか、息で曇る</p>
+</div>
+<a class="back" href="../">← index</a>
+<div class="hint" id="hint">ガラスをなぞってみて</div>
+<div class="bar">
+  <button id="mic" type="button">🎤 息を吹きかける</button>
+  <span class="meter" id="meter"><i></i></span>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+const OG = location.search.includes('og');
+if (OG) document.body.classList.add('og');
+const now0 = new Date();
+const EVE = location.search.includes('eve') ||
+  (now0.getMonth() === 11 && ((now0.getDate() === 24 && now0.getHours() >= 17) || now0.getDate() === 25));
+
+const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: OG });
+const PR = Math.min(devicePixelRatio, 1.5);
+renderer.setPixelRatio(PR);
+document.body.prepend(renderer.domElement);
+
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const quad = mat => { const s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat)); return s; };
+const VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+const COMMON = `
+  float h21(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+  vec2 h22(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.xx + p3.yz) * p3.zy); }
+  float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h21(i), h21(i + vec2(1, 0)), u.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), u.x), u.y); }
+`;
+
+// ---------- 1. ガラスの向こうの夜の通り（低解像度で描いて、ぼかしの代わりにする） ----------
+const bgU = { uRes: { value: new THREE.Vector2() }, uTime: { value: 0 } };
+const bgScene = quad(new THREE.ShaderMaterial({
+  uniforms: bgU, vertexShader: VS,
+  fragmentShader: `
+    precision highp float; varying vec2 vUv; uniform vec2 uRes; uniform float uTime;
+    ${COMMON}
+    void main(){
+      float asp = uRes.x / uRes.y;
+      vec2 s = vec2(vUv.x * asp, 1.0 - vUv.y);            // 左上が原点
+      vec3 col = mix(vec3(0.012, 0.018, 0.04), vec3(0.045, 0.038, 0.05), s.y);
+      // 向かいのビルの窓
+      vec2 g = s * 34.0, cid = floor(g);
+      float on = step(0.8, h21(cid)) * step(0.1, s.y) * step(s.y, 0.6);
+      float tw = 0.75 + 0.25 * sin(uTime * 0.25 + h21(cid + 3.0) * 30.0);
+      col += vec3(1.0, 0.68, 0.36) * on * 0.11 * tw * smoothstep(0.55, 0.15, length(fract(g) - 0.5));
+      // 街灯
+      for (int k = 0; k < 6; k++) {
+        float fk = float(k);
+        vec2 c = vec2((fk + 0.5) / 6.0 * asp + (h21(vec2(fk, 1.0)) - 0.5) * 0.25, 0.40 + h21(vec2(fk, 2.0)) * 0.14);
+        float d = length(s - c);
+        col += vec3(1.0, 0.64, 0.30) * (exp(-d * d / 0.0018) * 0.9 + exp(-d / 0.09) * 0.10);
+      }
+      // 通りのショーウィンドウ
+      for (int k = 0; k < 4; k++) {
+        float fk = float(k);
+        vec2 c = vec2((fk + 0.3 + h21(vec2(fk, 9.0)) * 0.4) / 4.0 * asp, 0.66 + h21(vec2(fk, 4.0)) * 0.05);
+        vec3 cc = k == 0 ? vec3(0.9, 0.2, 0.15) : k == 1 ? vec3(1.0, 0.75, 0.35) : k == 2 ? vec3(0.25, 0.7, 0.45) : vec3(1.0, 0.85, 0.7);
+        vec2 d = (s - c) / vec2(0.17, 0.05);
+        col += cc * exp(-dot(d, d)) * 0.22;
+      }
+      // 遠くのツリーの電飾
+      vec2 tc = vec2(asp * 0.72, 0.30);
+      for (int k = 0; k < 22; k++) {
+        float fk = float(k);
+        float yy = h21(vec2(fk, 11.0));
+        vec2 c = tc + vec2((h21(vec2(fk, 12.0)) - 0.5) * yy * 0.22, yy * 0.30);
+        vec3 cc = mod(fk, 4.0) < 1.0 ? vec3(1.0, 0.3, 0.25) : mod(fk, 4.0) < 2.0 ? vec3(1.0, 0.8, 0.4) : mod(fk, 4.0) < 3.0 ? vec3(0.4, 0.9, 0.55) : vec3(1.0);
+        float d = length(s - c);
+        col += cc * exp(-d * d / 0.00012) * (0.55 + 0.45 * sin(uTime * 1.3 + fk * 2.1));
+      }
+      // 車のテールランプとヘッドライト
+      for (int k = 0; k < 5; k++) {
+        float fk = float(k), sp = 0.05 + 0.05 * h21(vec2(fk, 5.0));
+        float x = fract(h21(vec2(fk, 6.0)) + uTime * sp) * (asp + 0.6) - 0.3;
+        vec2 d = (s - vec2(x, 0.80)) / vec2(0.05, 0.018);
+        col += vec3(1.0, 0.22, 0.16) * exp(-dot(d, d)) * 0.6;
+        float x2 = asp + 0.3 - fract(h21(vec2(fk, 7.0)) + uTime * sp * 1.25) * (asp + 0.6);
+        vec2 d2 = (s - vec2(x2, 0.87)) / vec2(0.055, 0.02);
+        col += vec3(1.0, 0.92, 0.8) * exp(-dot(d2, d2)) * 0.7;
+      }
+      col += vec3(0.5, 0.34, 0.2) * smoothstep(0.72, 1.0, s.y) * 0.07;   // 濡れた路面の照り返し
+      gl_FragColor = vec4(col, 1.0);
+    }`
+}));
+let bgRT = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+
+// ---------- 2. ブロックごとの状態（灯りの色と強さ、曇り）----------
+const MAXC = 40, MAXR = 30, N = MAXC * MAXR;
+const stData = new Uint8Array(N * 4);
+const stTex = new THREE.DataTexture(stData, MAXC, MAXR, THREE.RGBAFormat);
+stTex.minFilter = stTex.magFilter = THREE.LinearFilter;
+stTex.needsUpdate = true;
+const L = new Float32Array(N), T = new Float32Array(N), F = new Float32Array(N);
+const CR = new Float32Array(N), CG = new Float32Array(N), CB = new Float32Array(N), RND = new Float32Array(N).map(() => Math.random());
+
+// ---------- 3. 壁 ----------
+const U = {
+  uRes: { value: new THREE.Vector2() }, uDpr: { value: PR }, uTime: { value: 0 }, uS: { value: 100 },
+  uOrigin: { value: new THREE.Vector2() }, uTexSize: { value: new THREE.Vector2(MAXC, MAXR) },
+  uState: { value: stTex }, uBg: { value: bgRT.texture }, uBreath: { value: 0 },
+};
+const wallScene = quad(new THREE.ShaderMaterial({
+  uniforms: U, vertexShader: VS,
+  fragmentShader: `
+    precision highp float; varying vec2 vUv;
+    uniform vec2 uRes, uOrigin, uTexSize; uniform float uDpr, uTime, uS, uBreath; uniform sampler2D uState, uBg;
+    ${COMMON}
+    // ガラスブロックの表面の高さ：外周の面取り＋ふくらみ＋縦のさざ波
+    float faceH(vec2 q, float sd){
+      float e = max(abs(q.x), abs(q.y));
+      float rim = smoothstep(1.0, 0.76, e);
+      float cush = (1.0 - q.x * q.x) * (1.0 - q.y * q.y);
+      float rip = sin(q.x * 8.0 + sin(q.y * 2.6 + sd * 6.28) * 0.9 + sd * 3.0);
+      return rim * 0.5 + cush * 0.3 + rip * 0.05 * rim;
+    }
+    void main(){
+      vec2 res = uRes / uDpr;
+      vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;   // CSSピクセル・左上原点
+      vec2 suv = gl_FragCoord.xy / uRes;
+      float t = uTime;
+      vec2 b = (p - uOrigin) / uS, id = floor(b), f = fract(b);
+      float sd = h21(id + 17.0);
+      float mort = 0.05;
+      vec2 q = (f - 0.5) / (0.5 - mort);
+      float ee = max(abs(q.x), abs(q.y));
+
+      vec3 lc = texture2D(uState, (id + 0.5) / uTexSize).rgb;
+      float fog = texture2D(uState, b / uTexSize).a;
+      fog = clamp(fog * (0.8 + 0.4 * noise(p / 26.0 + id * 3.1)), 0.0, 1.0);
+      float flick = 1.0 - fog * 0.35 * noise(vec2(t * 7.0, sd * 50.0)) - uBreath * 0.3 * noise(vec2(t * 13.0, sd * 30.0));
+      lc *= flick;
+
+      // となりのブロックから漏れてくる光
+      vec3 halo = vec3(0.0);
+      for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+        vec2 nid = id + vec2(float(x), float(y));
+        vec3 c = texture2D(uState, (nid + 0.5) / uTexSize).rgb;
+        vec2 d = b - (nid + 0.5);
+        halo += c * exp(-dot(d, d) * 2.6);
+      }
+
+      vec3 col;
+      if (ee < 1.0) {
+        float e = 0.012;
+        vec2 g = vec2(faceH(q + vec2(e, 0.0), sd) - faceH(q - vec2(e, 0.0), sd),
+                      faceH(q + vec2(0.0, e), sd) - faceH(q - vec2(0.0, e), sd)) / (2.0 * e);
+        // 屈折してゆがむ向こう側
+        vec2 off = g * 0.028 * vec2(res.y / res.x, -1.0);
+        vec3 bg = texture2D(uBg, suv + off).rgb * 0.4
+                + texture2D(uBg, suv + off * 1.4 + vec2(0.004, 0.0)).rgb * 0.3
+                + texture2D(uBg, suv + off * 0.7 - vec2(0.0, 0.004)).rgb * 0.3;
+        bg *= vec3(0.8, 0.95, 0.92) * (1.0 - fog * 0.5);
+        // 奥にともる灯り
+        vec2 lp = q + g * 0.3;
+        float spot = exp(-dot(lp, lp) * 1.7);
+        float caus = pow(abs(sin(q.x * 8.0 + sin(q.y * 2.6 + sd * 6.28) * 0.9 + sd * 3.0)), 6.0);
+        vec3 inner = lc * (0.12 + 1.1 * spot + 0.45 * caus * spot) * (1.0 - fog * 0.4);
+        // 面取りの縁と、手前からの反射
+        vec3 n = normalize(vec3(-g * 0.6, 1.0));
+        vec3 Ld = normalize(vec3(-0.45, -0.55, 0.7));
+        float spec = pow(max(dot(reflect(-Ld, n), vec3(0.0, 0.0, 1.0)), 0.0), 30.0);
+        float rimL = smoothstep(0.80, 0.93, ee) * smoothstep(1.0, 0.94, ee);
+        col = bg + inner + spec * 0.07 * (1.0 - fog * 0.6) + rimL * (vec3(0.02) + (lc + halo * 0.3) * 0.35);
+        // 曇り：光が乳白色に広がる
+        vec3 milky = vec3(0.13, 0.145, 0.17) + halo * 0.75 + lc * 0.55;
+        col = mix(col, milky, fog * 0.85);
+        col += step(0.988, h21(floor(p / 2.2))) * fog * 0.16;           // 細かい水滴
+        col *= mix(0.55, 1.0, smoothstep(1.0, 0.965, ee));               // 目地ぎわの影
+      } else {
+        float n = noise(p * 0.35) * 0.5 + noise(p * 1.4) * 0.5;
+        col = vec3(0.05, 0.05, 0.055) * (0.7 + 0.6 * n) + halo * 0.12;   // 目地
+      }
+      col += halo * 0.035;
+
+      // 手前を降る雪
+      vec2 sc = p / res.y;
+      float snow = 0.0;
+      for (int l = 0; l < 3; l++) {
+        float fl = float(l), z = 7.0 + fl * 6.0;
+        vec2 uv = sc * z + vec2(sin(t * 0.35 + fl) * 0.4 + t * 0.12, -t * 1.1);
+        vec2 cid = floor(uv), fr = fract(uv) - 0.5, hh = h22(cid + fl * 31.0);
+        float r = (0.035 + 0.03 * hh.x) * (1.0 - fl * 0.2);
+        float d = length(fr - (hh - 0.5) * 0.7);
+        snow += smoothstep(r, r * 0.2, d) * step(0.55, h21(cid + fl * 7.0)) * (0.6 - fl * 0.15);
+      }
+      col += snow * vec3(0.9, 0.93, 1.0) * 0.75;
+
+      vec2 vv = suv - 0.5;
+      col *= 1.0 - dot(vv, vv) * 0.7;
+      gl_FragColor = vec4(col, 1.0);
+    }`
+}));
+
+// ---------- レイアウト ----------
+let W, H, S, cols, rows, ox, oy;
+function layout() {
+  W = innerWidth; H = innerHeight;
+  S = Math.max(72, Math.min(150, Math.min(W, H) / 5.2));
+  cols = Math.min(MAXC, Math.ceil(W / S) + 1);
+  rows = Math.min(MAXR, Math.ceil(H / S) + 1);
+  ox = (W - cols * S) / 2; oy = (H - rows * S) / 2;
+  renderer.setSize(W, H);
+  bgRT.setSize(Math.ceil(W * PR / 4), Math.ceil(H * PR / 4));
+  U.uRes.value.set(W * PR, H * PR); U.uS.value = S; U.uOrigin.value.set(ox, oy);
+  bgU.uRes.value.set(W, H);
+}
+addEventListener('resize', layout); layout();
+const inGrid = (i, j) => i >= 0 && j >= 0 && i < cols && j < rows;
+const cellAt = (x, y) => [Math.floor((x - ox) / S), Math.floor((y - oy) / S)];
+
+// ---------- 灯り ----------
+const PALETTE = [
+  [[1.0, 0.62, 0.28], 5], [[1.0, 0.84, 0.62], 4], [[1.0, 0.48, 0.16], 3],
+  [[0.95, 0.24, 0.18], 1], [[0.32, 0.82, 0.5], 1], [[0.55, 0.72, 1.0], 1],
+];
+const pick = (warmOnly) => {
+  const list = warmOnly ? PALETTE.slice(0, 3) : PALETTE;
+  let r = Math.random() * list.reduce((a, p) => a + p[1], 0);
+  for (const [c, w] of list) if ((r -= w) <= 0) return c;
+  return list[0][0];
+};
+let events = [], clock = 0;
+function applyLight(k, amp, c) {
+  const old = T[k], w = amp / (old + amp + 1e-4);
+  CR[k] += (c[0] - CR[k]) * w; CG[k] += (c[1] - CG[k]) * w; CB[k] += (c[2] - CB[k]) * w;
+  T[k] = Math.max(old, amp);
+}
+// 触ったブロックから、輪になって隣へにじむ
+function seed(i, j, c, amp = 1, step = 0.42, falloff = 0.4, sound = true) {
+  if (!inGrid(i, j)) return;
+  const R = Math.ceil(Math.log(0.12 / amp) / Math.log(falloff));
+  for (let dj = -R; dj <= R; dj++) for (let di = -R; di <= R; di++) {
+    const ii = i + di, jj = j + dj; if (!inGrid(ii, jj)) continue;
+    const d = Math.hypot(di, dj), a = amp * Math.pow(falloff, d);
+    if (a < 0.12) continue;
+    events.push({ t: clock + d * step, k: jj * MAXC + ii, a, c });
+  }
+  if (sound) { ping(j, 1, 0); ping(j - 1, 0.28, step * 1.0); ping(j + 1, 0.12, step * 2.0); }
+}
+
+// ---------- 音（ガラスを指で弾いたような音） ----------
+let AC, master;
+function audio() {
+  if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  master = AC.createGain(); master.gain.value = 0.5;
+  const verb = AC.createConvolver(), wet = AC.createGain(); wet.gain.value = 0.55;
+  const n = AC.sampleRate * 2.8, buf = AC.createBuffer(2, n, AC.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); }
+  verb.buffer = buf;
+  master.connect(AC.destination); master.connect(verb).connect(wet).connect(AC.destination);
+}
+const SCALE = [0, 2, 4, 7, 9];
+let lastPing = 0;
+function ping(j, gain, delay) {
+  if (!AC || OG) return;
+  const t = AC.currentTime + delay;
+  if (delay === 0) { if (t - lastPing < 0.05) return; lastPing = t; }
+  const deg = Math.max(0, rows - 1 - j);
+  const f = 784 * Math.pow(2, (SCALE[deg % 5] + 12 * Math.floor(deg / 5)) / 12);
+  [[f, 0.2, 1.8], [f * 2.76, 0.06, 0.35], [f * 5.4, 0.025, 0.12]].forEach(([fr, a, dec]) => {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.frequency.value = fr;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * gain, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
+    o.connect(g).connect(master); o.start(t); o.stop(t + dec + 0.05);
+  });
+}
+
+// ---------- 触る ----------
+const hint = document.getElementById('hint');
+let stage = 0;
+function setHint(txt, hideAfter) {
+  hint.textContent = txt; hint.classList.remove('hide');
+  clearTimeout(setHint.t); if (hideAfter) setHint.t = setTimeout(() => hint.classList.add('hide'), hideAfter);
+}
+let down = null, pressing = false, lastCell = null, strokeColor = null, idle = 0;
+const cv = renderer.domElement;
+cv.addEventListener('pointerdown', e => {
+  audio(); cv.setPointerCapture(e.pointerId);
+  down = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 };
+  strokeColor = pick(false); lastCell = null; idle = 0;
+  touchAt(e.clientX, e.clientY);
+});
+cv.addEventListener('pointermove', e => {
+  if (!down) return;
+  const dx = e.clientX - down.x, dy = e.clientY - down.y;
+  down.moved = Math.max(down.moved, Math.hypot(dx, dy));
+  // 速く動かしても飛ばさないよう、途中のブロックも拾う
+  const px = down.lx ?? down.x, py = down.ly ?? down.y;
+  const steps = Math.ceil(Math.hypot(e.clientX - px, e.clientY - py) / (S * 0.4));
+  for (let s = 1; s <= steps; s++) touchAt(px + (e.clientX - px) * s / steps, py + (e.clientY - py) * s / steps);
+  down.lx = e.clientX; down.ly = e.clientY; down.cx = e.clientX; down.cy = e.clientY;
+});
+const up = () => {
+  if (down && stage === 0) { stage = 1; setHint('長押しすると、息がかかって曇る', 6000); }
+  if (pressing && stage < 2) { stage = 2; hint.classList.add('hide'); }
+  down = null; pressing = false;
+};
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+function touchAt(x, y) {
+  const [i, j] = cellAt(x, y);
+  if (!inGrid(i, j)) return;
+  const key = i + ',' + j;
+  if (key === lastCell) return;
+  lastCell = key;
+  seed(i, j, strokeColor);
+}
+
+// ---------- 息（マイク） ----------
+const micBtn = document.getElementById('mic'), meter = document.getElementById('meter'), meterBar = meter.querySelector('i');
+let micOn = false, stream = null, analyser = null, mbuf = null, nf = 0.01, breath = 0;
+micBtn.addEventListener('click', async () => {
+  audio();
+  if (micOn) {
+    stream.getTracks().forEach(t => t.stop()); micOn = false;
+    micBtn.classList.remove('on'); micBtn.textContent = '🎤 息を吹きかける'; meter.classList.remove('on');
+    return;
+  }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const src = AC.createMediaStreamSource(stream);
+    analyser = AC.createAnalyser(); analyser.fftSize = 1024; mbuf = new Float32Array(analyser.fftSize);
+    src.connect(analyser);
+    micOn = true; nf = 0.01;
+    micBtn.classList.add('on'); micBtn.textContent = '🎤 ふーっと吹いてみて'; meter.classList.add('on');
+    hint.classList.add('hide');
+  } catch (err) {
+    setHint('マイクが使えないみたい。長押しでも曇らせられるよ', 5000);
+  }
+});
+function readBreath() {
+  if (!micOn) return 0;
+  analyser.getFloatTimeDomainData(mbuf);
+  let s = 0; for (let i = 0; i < mbuf.length; i++) s += mbuf[i] * mbuf[i];
+  const rms = Math.sqrt(s / mbuf.length);
+  nf += (rms - nf) * (rms < nf ? 0.2 : 0.002);         // まわりの静けさを覚えておく
+  return Math.min(1, Math.max(0, (rms - nf * 2 - 0.012) / 0.07));
+}
+
+// ---------- はじまり ----------
+for (let n = 0; n < 5; n++) {                                // 最初から少しだけ灯っている
+  const i = Math.floor(Math.random() * cols), j = Math.floor(Math.random() * rows), k = j * MAXC + i;
+  const c = pick(true); CR[k] = c[0]; CG[k] = c[1]; CB[k] = c[2]; T[k] = L[k] = 0.3 + Math.random() * 0.3;
+}
+if (OG) {
+  const marks = [[0.2, 0.35], [0.45, 0.6], [0.7, 0.3], [0.85, 0.7], [0.3, 0.8]];
+  marks.forEach(([x, y], n) => { const [i, j] = cellAt(x * W, y * H); seed(i, j, n === 2 ? PALETTE[3][0] : PALETTE[n % 2][0], 1, 0, 0.3, false); });
+  events.forEach(ev => applyLight(ev.k, ev.a, ev.c)); events = [];
+  for (let k = 0; k < N; k++) L[k] = T[k];
+  const [fi, fj] = cellAt(W * 0.62, H * 0.62);
+  for (let dj = -1; dj <= 1; dj++) for (let di = -2; di <= 1; di++) if (inGrid(fi + di, fj + dj)) F[(fj + dj) * MAXC + fi + di] = 0.7;
+} else if (EVE) {
+  setHint('メリークリスマス。今夜は壁がぜんぶ灯っている');
+  setTimeout(() => {
+    const ci = (cols - 1) / 2, cj = (rows - 1) / 2;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++)
+      events.push({ t: clock + Math.hypot(i - ci, j - cj) * 0.22, k: j * MAXC + i, a: 0.4 + Math.random() * 0.35, c: pick(Math.random() < 0.8) });
+  }, 1200);
+}
+
+// ---------- ループ ----------
+let last = performance.now();
+function frame(nowT) {
+  const dt = Math.min(0.05, (nowT - last) / 1000); last = nowT; clock += dt;
+
+  for (let n = events.length - 1; n >= 0; n--) {
+    const ev = events[n];
+    if (ev.t <= clock) { applyLight(ev.k, ev.a, ev.c); events[n] = events[events.length - 1]; events.pop(); }
+  }
+
+  const lv = readBreath();
+  breath += (lv - breath) * (1 - Math.exp(-dt * 8));
+  meterBar.style.width = Math.round(breath * 100) + '%';
+  if (down && !pressing && down.moved < 10 && nowT - down.t > 450) pressing = true;
+
+  // ひとりでに灯る（しばらく誰も触っていないとき）
+  idle += dt;
+  if (!OG && idle > 14 && Math.random() < dt * 0.25) {
+    seed(Math.floor(Math.random() * cols), Math.floor(Math.random() * rows), pick(true), 0.55, 0.45, 0.5, false);
+  }
+
+  const decay = EVE || OG ? 1 : Math.exp(-dt / 70);
+  const rise = 1 - Math.exp(-dt * 2.4);
+  const minWH = Math.min(W, H);
+  const px = down ? (down.cx ?? down.x) : 0, py = down ? (down.cy ?? down.y) : 0;
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const k = j * MAXC + i;
+    T[k] *= decay;
+    L[k] += (T[k] - L[k]) * rise;
+    const cx = ox + (i + 0.5) * S, cy = oy + (j + 0.5) * S;
+    let fg = F[k];
+    if (breath > 0.02) { const d = Math.hypot(cx - W / 2, cy - H * 0.55) / (minWH * 0.6); fg += breath * dt * 2.4 * Math.exp(-d * d); }
+    if (pressing) { const d = Math.hypot(cx - px, cy - py) / (S * 1.3); fg += dt * 2.2 * Math.exp(-d * d); }
+    if (!OG) fg -= dt * (0.16 + 0.12 * RND[k]);
+    F[k] = Math.min(1, Math.max(0, fg));
+    const o = k * 4, l = L[k] * 255;
+    stData[o] = Math.min(255, CR[k] * l); stData[o + 1] = Math.min(255, CG[k] * l); stData[o + 2] = Math.min(255, CB[k] * l);
+    stData[o + 3] = F[k] * 255;
+  }
+  stTex.needsUpdate = true;
+
+  U.uTime.value = bgU.uTime.value = clock;
+  U.uBreath.value = Math.max(breath, pressing ? 0.6 : 0);
+  renderer.setRenderTarget(bgRT); renderer.render(bgScene, cam);
+  renderer.setRenderTarget(null); renderer.render(wallScene, cam);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
