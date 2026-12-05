@@ -97,6 +97,8 @@
   .sends { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .sends button { all: unset; cursor: pointer; font-size: 12.5px; letter-spacing: .08em; padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(243,236,226,.22); }
   .sends button:hover { background: rgba(255,255,255,.08); }
+  .peek { display: inline-block; margin-top: 12px; font-size: 12px; letter-spacing: .08em; color: rgba(243,236,226,.6); text-decoration: underline; text-underline-offset: 3px; }
+  .peek:hover { color: #f3ece2; }
   .note { margin-top: 14px; font-size: 11px; line-height: 1.8; opacity: .5; }
   .toast { position: fixed; left: 50%; top: 22px; transform: translate(-50%, -12px); z-index: 9; opacity: 0; pointer-events: none; font-size: 12px; letter-spacing: .1em;
            background: rgba(10,8,6,.8); padding: 10px 16px; border-radius: 999px; transition: opacity .3s, transform .3s; }
@@ -143,18 +145,17 @@
     <button type="button" role="radio" data-k="3"><svg viewBox="0 0 40 40"><path d="M20 5c-6 0-8 6-8.5 13-.4 5-2.5 9-5.5 11h28c-3-2-5.1-6-5.5-11C28 11 26 5 20 5z" fill="#d6aa55"/><circle cx="20" cy="31.5" r="3" fill="#a8823c"/></svg>ベル</button>
   </div>
   <label class="field"><span>宛名</span><input id="iTo" maxlength="16" placeholder="〇〇さん" autocomplete="off"></label>
-  <label class="field"><span>メッセージ（3行まで）<em id="count">0 / 60</em></span><textarea id="iMsg" rows="3" placeholder="メリークリスマス。&#10;よい冬を。"></textarea></label>
+  <label class="field"><span>メッセージ（3行まで）<em id="count">0 / 60</em></span><textarea id="iMsg" rows="3" placeholder="メリークリスマス。&#10;今年もありがとう。"></textarea></label>
   <label class="field"><span>送り主</span><input id="iFrom" maxlength="16" placeholder="あなたの名前" autocomplete="off"></label>
   <button class="make" id="make" type="button">リンクを作る</button>
   <div class="result" id="result" hidden>
     <input id="url" readonly aria-label="カードのリンク">
     <div class="sends">
-      <button type="button" data-s="copy">コピー</button>
-      <button type="button" data-s="line">LINEで送る</button>
-      <button type="button" data-s="share" id="nativeShare" hidden>共有</button>
-      <button type="button" data-s="open">開いてみる</button>
+      <button type="button" data-s="copy">リンクをコピー</button>
+      <button type="button" data-s="x">Xでポスト</button>
     </div>
-    <p class="note">リンクを知っている人なら、誰でも開けます。見せたくない人がいるときは、DMで送ってね。<br>URLや一部の記号は、カードに入れられません。</p>
+    <a class="peek" id="peek" target="_blank" rel="noopener">開いてみる →</a>
+    <p class="note">リンクを知っている人なら、誰でも開けます。Xにポストすると、誰でもメッセージを読めます。見せたくない人がいるときは、コピーしたリンクをDMで送ってね。<br>URLや一部の記号は、カードに入れられません。</p>
   </div>
 </aside>
 <div class="toast" id="toast"></div>
@@ -592,17 +593,16 @@ $('make').addEventListener('click', () => {
   if (!c.m) { say('メッセージを書いてね'); return; }
   if (c.m !== iMsg.value.trim().replace(/\r\n?/g, '\n')) say('入れられない文字をのぞきました');
   const url = location.origin + location.pathname + '#c=' + encode(c);
-  urlBox.value = url; result.hidden = false; result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  urlBox.value = url; $('peek').href = url; result.hidden = false; result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
-const shareText = 'クリスマスカードが届いています🎄';
-if (navigator.share && matchMedia('(pointer: coarse)').matches) $('nativeShare').hidden = false;
+// Xに投稿するときの文とハッシュタグ
+const POST_TEXT = 'クリスマスカードを送りました。\nオーナメントをゆらして読んでね🎄';
+const POST_TAG = '#XMASLABカード';
 document.querySelector('.sends').addEventListener('click', async e => {
   const s = e.target.closest('button')?.dataset.s, url = urlBox.value;
   if (!s || !url) return;
   if (s === 'copy') { try { await navigator.clipboard.writeText(url); say('リンクをコピーしました'); } catch (_) { urlBox.select(); say('リンクを選択しました'); } }
-  if (s === 'line') open('https://line.me/R/share?text=' + encodeURIComponent(shareText + '\n' + url), '_blank', 'noopener');
-  if (s === 'share') { try { await navigator.share({ title: 'クリスマスカード', text: shareText, url }); } catch (_) {} }
-  if (s === 'open') open(url, '_blank', 'noopener');
+  if (s === 'x') open('https://x.com/intent/post?text=' + encodeURIComponent(POST_TEXT + '\n' + POST_TAG) + '&url=' + encodeURIComponent(url), '_blank', 'noopener,width=600,height=520');
   if (window.gtag) gtag('event', 'card_send', { method: s });
 });
 
