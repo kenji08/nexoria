@@ -50,7 +50,7 @@
   .holly { position: absolute; width: 54px; height: 40px; right: -12px; top: -14px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
   .holly.l { right: auto; left: -12px; transform: scaleX(-1); }
   .script { font-family: 'Great Vibes', cursive; font-size: 25px; line-height: 1; color: #a3141c; }
-  .to { margin-top: 8px; font-size: 18px; font-weight: 600; letter-spacing: .06em; }
+  .to { margin-top: 8px; font-size: 15px; font-weight: 600; letter-spacing: .06em; }
   .sub { margin-top: 8px; font-size: 10.5px; letter-spacing: .14em; color: rgba(59,36,24,.5); }
   .back-face { transform: rotateY(180deg); }
   .back-face .paper { justify-content: space-between; padding: 28px 10px 10px; }
@@ -88,12 +88,6 @@
   .field input, .field textarea { width: 100%; font: 400 15px/1.7 'Shippori Mincho', serif; color: #f3ece2; background: rgba(255,255,255,.05);
                                   border: 1px solid rgba(243,236,226,.16); border-radius: 10px; padding: 10px 12px; resize: none; outline: none; }
   .field input:focus, .field textarea:focus { border-color: rgba(230,190,120,.6); }
-  .to-row { display: flex; gap: 8px; }
-  .to-row input { flex: 1; min-width: 0; }
-  .to-row select { flex: 0 0 auto; width: 88px; font: 400 14px/1.7 'Klee One', 'Shippori Mincho', serif; color: #f3ece2; background: rgba(255,255,255,.05);
-                   border: 1px solid rgba(243,236,226,.16); border-radius: 10px; padding: 10px 10px; outline: none; cursor: pointer; }
-  .to-row select option { color: #1d130b; }
-  .to-row select:disabled { opacity: .35; cursor: default; }
   .make { all: unset; box-sizing: border-box; display: block; width: 100%; margin-top: 24px; text-align: center; padding: 14px; border-radius: 999px; cursor: pointer;
           background: #e6be78; color: #1d130b; font-size: 14px; letter-spacing: .14em; font-weight: 400; }
   .make:disabled { opacity: .4; cursor: default; }
@@ -150,9 +144,6 @@
     <button type="button" role="radio" data-k="2"><svg viewBox="0 0 40 40"><rect x="15" y="3" width="10" height="7" fill="#222"/><rect x="12" y="9.5" width="16" height="2" fill="#222"/><circle cx="20" cy="17" r="6.5" fill="#f4f1ea"/><circle cx="20" cy="30" r="8.5" fill="#f4f1ea"/><rect x="13" y="21.5" width="14" height="3" rx="1.5" fill="#b3121b"/><path d="M20 17l5 1-5 1z" fill="#e8772e"/></svg>雪だるま</button>
     <button type="button" role="radio" data-k="3"><svg viewBox="0 0 40 40"><path d="M20 5c-6 0-8 6-8.5 13-.4 5-2.5 9-5.5 11h28c-3-2-5.1-6-5.5-11C28 11 26 5 20 5z" fill="#d6aa55"/><circle cx="20" cy="31.5" r="3" fill="#a8823c"/></svg>ベル</button>
   </div>
-  <div class="field"><label for="iTo"><span>宛名</span></label>
-    <div class="to-row"><input id="iTo" maxlength="16" placeholder="たろう" autocomplete="off">
-      <select id="iHon" aria-label="敬称"><option value="さん" selected>さん</option><option value="くん">くん</option><option value="ちゃん">ちゃん</option><option value="様">様</option><option value="">なし</option></select></div></div>
   <label class="field"><span>メッセージ（3行まで）<em id="count">0 / 60</em></span><textarea id="iMsg" rows="3" placeholder="メリークリスマス。&#10;今年もありがとう。"></textarea></label>
   <label class="field"><span>送り主</span><input id="iFrom" maxlength="16" placeholder="あなたの名前" autocomplete="off"></label>
   <button class="make" id="make" type="button">リンクを作る</button>
@@ -180,7 +171,7 @@ const toast = $('toast');
 const say = m => { toast.textContent = m; toast.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => toast.classList.remove('on'), 1800); };
 
 // ================= カードの中身（URLの # に入れる） =================
-const LIM = { to: 20, from: 16, msg: 60, lines: 3 };
+const LIM = { from: 16, msg: 60, lines: 3 };
 const URL_RE = /(https?:\/\/|www\.)\S*/gi;
 const DOMAIN_RE = /[\w-]+\s*[.．]\s*(com|net|org|jp|io|co|me|ly|app|xyz|info|biz|ru|cn|tk|gg|link|site|online|shop|top|dev|ai)\b\S*/gi;
 // 使ってよい文字だけ残す：文字・数字・絵文字・よく使う句読点
@@ -194,7 +185,7 @@ function clean(s, max, lines) {
 }
 const cleanCard = c => ({
   o: Math.max(0, Math.min(3, (c && Number.isInteger(c.o)) ? c.o : 0)),
-  t: clean(c && c.t, LIM.to, 1), f: clean(c && c.f, LIM.from, 1), m: clean(c && c.m, LIM.msg, LIM.lines),
+  f: clean(c && c.f, LIM.from, 1), m: clean(c && c.m, LIM.msg, LIM.lines),
 });
 function encode(card) {
   const bytes = new TextEncoder().encode(JSON.stringify({ v: 1, ...card }));
@@ -214,8 +205,8 @@ function decode(str) {
 const params = new URLSearchParams(location.search);
 const OG = params.has('og');
 let card = decode(new URLSearchParams(location.hash.slice(1)).get('c'));
-if (!card && OG) card = { o: 0, t: '', f: '', m: '-' };
-if (!card && params.has('demo')) card = { o: Number(params.get('demo')) || 0, t: 'けんじさん', f: 'XMAS LAB', m: 'メリークリスマス。\n今年もいい冬になりますように。' };
+if (!card && OG) card = { o: 0, f: '', m: '-' };
+if (!card && params.has('demo')) card = { o: Number(params.get('demo')) || 0, f: 'XMAS LAB', m: 'メリークリスマス。\n今年もいい冬になりますように。' };
 const OPEN = !!card;
 document.documentElement.classList.toggle('open', OPEN);
 document.documentElement.classList.toggle('og', OG);
@@ -509,8 +500,7 @@ function chime() {
 const tag = $('tag');
 let flipped = false;
 function fillTag(c) {
-  const to = c.t ? c.t : 'あなた';
-  $('tTo').textContent = /へ$/.test(to) ? to : to + 'へ';
+  $('tTo').textContent = 'メッセージが届いています';
   $('tMsg').textContent = c.m || 'メッセージ';
   $('tFrom').textContent = c.f || '';
   $('tFrom').style.display = c.f ? '' : 'none';
@@ -580,16 +570,8 @@ function choose(k) {
   setKind(k); kick(0.25); ring(0.6);
 }
 picks.forEach(b => b.addEventListener('click', () => { audio(); choose(Number(b.dataset.k)); invalidate(); }));
-const iTo = $('iTo'), iMsg = $('iMsg'), iFrom = $('iFrom'), count = $('count'), result = $('result'), urlBox = $('url');
-// 宛名の敬称：名前のあとに付ける。自分で「さん」などまで打っていたら付けない
-const iHon = $('iHon');
-const HON_RE = /(さん|さま|様|くん|君|ちゃん|氏|先生|殿|へ)$/;
-function toName() {
-  const n = iTo.value.trim();
-  iHon.disabled = !!n && HON_RE.test(n);
-  return !n || HON_RE.test(n) ? n : n + iHon.value;
-}
-const current = () => cleanCard({ o: pick, t: toName(), f: iFrom.value, m: iMsg.value });
+const iMsg = $('iMsg'), iFrom = $('iFrom'), count = $('count'), result = $('result'), urlBox = $('url');
+const current = () => cleanCard({ o: pick, f: iFrom.value, m: iMsg.value });
 function invalidate() { result.hidden = true; }
 function onType() {
   // 3行をこえる改行は入れない
@@ -602,10 +584,9 @@ function onType() {
   $('make').disabled = !c.m;
   invalidate();
 }
-[iTo, iMsg, iFrom].forEach(el => el.addEventListener('input', onType));
-iHon.addEventListener('change', onType);
+[iMsg, iFrom].forEach(el => el.addEventListener('input', onType));
 iMsg.addEventListener('focus', () => setFlip(true));
-iTo.addEventListener('focus', () => setFlip(false));
+iFrom.addEventListener('focus', () => setFlip(true));
 $('make').addEventListener('click', () => {
   const c = current();
   if (!c.m) { say('メッセージを書いてね'); return; }
